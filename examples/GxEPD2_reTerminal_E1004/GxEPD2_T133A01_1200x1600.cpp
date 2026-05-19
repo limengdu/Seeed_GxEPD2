@@ -48,14 +48,17 @@ static const uint8_t rb1[] = {0x02};
 
 // GxEPD2 7-color encoding → T133A01 native encoding
 //
-// T133A01 native palette (Spectra 6, derived from Seeed_GFX COLOR_GET):
-//   0x00 = Black, 0x01 = White, 0x02 = Yellow, 0x03 = Red,
-//   0x05 = Blue,  0x06 = Green       (0x04, 0x07 unused)
+// T133A01 native palette (7-color Spectra; same family as GDEP073E01):
+//   0x00 = Black,  0x01 = White,  0x02 = Yellow, 0x03 = Red,
+//   0x04 = Orange, 0x05 = Blue,   0x06 = Green
 //
 // GxEPD2 color7() palette:
 //   0=Black 1=White 2=Green 3=Blue 4=Red 5=Yellow 6=Orange 7=unused
 //
-// Spectra 6 has no Orange, so it is approximated by Red.
+// (Seeed_GFX's COLOR_GET macro doesn't expose orange because its TFT
+//  color table aliases TFT_ORANGE to TFT_YELLOW, but the panel itself
+//  does support a native orange via code 0x04 — verified against the
+//  upstream GxEPD2_730c_GDEP073E01 driver.)
 static const uint8_t _native_map[8] = {
   0x00, // 0: Black  -> 0x00
   0x01, // 1: White  -> 0x01
@@ -63,7 +66,7 @@ static const uint8_t _native_map[8] = {
   0x05, // 3: Blue   -> 0x05
   0x03, // 4: Red    -> 0x03
   0x02, // 5: Yellow -> 0x02
-  0x03, // 6: Orange -> 0x03 (no native orange; map to red)
+  0x04, // 6: Orange -> 0x04
   0x01, // 7: unused -> 0x01 (white fallback)
 };
 
