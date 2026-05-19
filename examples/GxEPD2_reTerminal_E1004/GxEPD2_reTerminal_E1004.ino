@@ -54,17 +54,15 @@ GxEPD2_7C<GxEPD2_T133A01_1200x1600, MAX_HEIGHT(GxEPD2_T133A01_1200x1600)>
     display(GxEPD2_T133A01_1200x1600(EPD_CS_PIN, EPD_DC_PIN, EPD_RES_PIN,
                                       EPD_BUSY_PIN, EPD_CS1_PIN, EPD_ENABLE_PIN));
 
-// Color shorthand — T133A01 is a Spectra 6 panel (no native orange).
-// C_ORANGE is kept as an alias of C_YELLOW so application code that
-// references it still compiles and renders something visible (yellow),
-// but the actual panel cannot produce a true orange.
+// Color shorthand — T133A01 is a Spectra 6 panel.  Only these six
+// colors are physically reproducible; the demo never references
+// GxEPD_ORANGE because the panel has no native orange ink.
 #define C_BLACK   GxEPD_BLACK
 #define C_WHITE   GxEPD_WHITE
 #define C_GREEN   GxEPD_GREEN
 #define C_BLUE    GxEPD_BLUE
 #define C_RED     GxEPD_RED
 #define C_YELLOW  GxEPD_YELLOW
-#define C_ORANGE  GxEPD_YELLOW
 
 void setup()
 {
@@ -136,10 +134,10 @@ void showSplashScreen()
   do {
     display.fillScreen(C_WHITE);
 
-    // Colorful top band
-    uint16_t colors[] = {C_RED, C_ORANGE, C_YELLOW, C_GREEN, C_BLUE, C_BLACK};
-    int stripeW = (W - 40) / 6;
-    for (int i = 0; i < 6; i++)
+    // Colorful top band (5 panel colors, excluding white)
+    uint16_t colors[] = {C_RED, C_YELLOW, C_GREEN, C_BLUE, C_BLACK};
+    int stripeW = (W - 40) / 5;
+    for (int i = 0; i < 5; i++)
       display.fillRect(20 + i * stripeW, 20, stripeW, 16, colors[i]);
 
     display.drawRect(20, 50, W - 40, H - 70, C_BLACK);
@@ -159,12 +157,12 @@ void showSplashScreen()
     display.setTextColor(C_BLUE);
     drawCenteredText("1200 x 1600 | Dual-Chip | 6 Colors", H / 2 + 70, &FreeSansBold12pt7b);
 
-    display.setTextColor(C_ORANGE);
+    display.setTextColor(C_RED);
     drawCenteredText("PSRAM framebuffer | ~937 KB", H / 2 + 110, &FreeSans9pt7b);
 
-    // Bottom colorful band
-    for (int i = 0; i < 6; i++)
-      display.fillRect(20 + i * stripeW, H - 36, stripeW, 16, colors[5 - i]);
+    // Bottom colorful band (reverse order)
+    for (int i = 0; i < 5; i++)
+      display.fillRect(20 + i * stripeW, H - 36, stripeW, 16, colors[4 - i]);
 
     display.setTextColor(C_BLACK);
     drawCenteredText("Seeed Studio x GxEPD2", H - 50, &FreeSans9pt7b);
@@ -213,9 +211,9 @@ void showColorPalette()
     display.print("Color combinations:");
 
     int cx = sx + 20;
-    uint16_t bgCols[] = {C_RED, C_GREEN, C_BLUE, C_YELLOW, C_ORANGE, C_BLACK};
-    uint16_t fgCols[] = {C_YELLOW, C_RED, C_ORANGE, C_BLUE, C_GREEN, C_RED};
-    for (int i = 0; i < 6; i++) {
+    uint16_t bgCols[] = {C_RED, C_GREEN, C_BLUE, C_YELLOW, C_BLACK};
+    uint16_t fgCols[] = {C_YELLOW, C_RED, C_GREEN, C_BLUE, C_RED};
+    for (int i = 0; i < 5; i++) {
       int x = cx + i * 180;
       display.fillRoundRect(x, row2Y + 10, 150, 120, 10, bgCols[i]);
       display.fillCircle(x + 75, row2Y + 70, 40, fgCols[i]);
@@ -226,8 +224,8 @@ void showColorPalette()
     display.setTextColor(C_BLACK);
     display.setCursor(sx, barY - 10);
     display.print("Full-width color bars:");
-    uint16_t barCols[] = {C_RED, C_ORANGE, C_YELLOW, C_GREEN, C_BLUE, C_BLACK};
-    for (int i = 0; i < 6; i++)
+    uint16_t barCols[] = {C_RED, C_YELLOW, C_GREEN, C_BLUE, C_BLACK};
+    for (int i = 0; i < 5; i++)
       display.fillRect(sx, barY + 10 + i * 32, W - 2 * sx, 24, barCols[i]);
 
     // Large circle ring composition
@@ -235,7 +233,7 @@ void showColorPalette()
     display.setTextColor(C_BLACK);
     display.setCursor(sx, ringY - 10);
     display.print("Overlapping circles:");
-    uint16_t ringColors[] = {C_RED, C_ORANGE, C_YELLOW, C_GREEN, C_BLUE};
+    uint16_t ringColors[] = {C_RED, C_YELLOW, C_GREEN, C_BLUE, C_BLACK};
     for (int i = 0; i < 5; i++)
       display.fillCircle(sx + 100 + i * 200, ringY + 100, 80, ringColors[i]);
 
@@ -342,19 +340,19 @@ void showColorGeometry()
     display.setTextColor(C_BLACK);
 
     // Cascading colored rectangles
-    uint16_t rColors[] = {C_RED, C_ORANGE, C_YELLOW, C_GREEN, C_BLUE, C_BLACK};
-    for (int i = 0; i < 6; i++)
+    uint16_t rColors[] = {C_RED, C_YELLOW, C_GREEN, C_BLUE, C_BLACK};
+    for (int i = 0; i < 5; i++)
       display.fillRect(50 + i * 55, 80 + i * 15, 150, 90, rColors[i]);
 
     // Colored circles row
-    uint16_t cColors[] = {C_BLUE, C_RED, C_GREEN, C_ORANGE, C_YELLOW};
+    uint16_t cColors[] = {C_BLUE, C_RED, C_GREEN, C_BLACK, C_YELLOW};
     for (int i = 0; i < 5; i++)
       display.fillCircle(600 + i * 100, 160, 40, cColors[i]);
 
     // Colored triangles
     int ty = 300;
-    uint16_t triColors[] = {C_RED, C_GREEN, C_BLUE, C_ORANGE, C_YELLOW, C_BLACK};
-    for (int i = 0; i < 6; i++) {
+    uint16_t triColors[] = {C_RED, C_GREEN, C_BLUE, C_YELLOW, C_BLACK};
+    for (int i = 0; i < 5; i++) {
       int tx = 60 + i * 170;
       display.fillTriangle(tx, ty + 80, tx + 40, ty, tx + 80, ty + 80, triColors[i]);
     }
@@ -376,14 +374,14 @@ void showColorGeometry()
     display.print("Color Mosaic:");
     for (int py = 0; py < 6; py++)
       for (int px = 0; px < 6; px++) {
-        uint16_t c = rColors[(px + py) % 6];
+        uint16_t c = rColors[(px + py) % 5];
         display.fillRect(mx + px * 55, my + 10 + py * 55, 50, 50, c);
       }
 
     // Concentric colored circles (bottom)
     int cx = 300, cy = 850;
-    uint16_t ccColors[] = {C_BLUE, C_GREEN, C_YELLOW, C_ORANGE, C_RED, C_BLACK};
-    for (int i = 0; i < 6; i++)
+    uint16_t ccColors[] = {C_BLUE, C_GREEN, C_YELLOW, C_RED, C_BLACK};
+    for (int i = 0; i < 5; i++)
       for (int r = 0; r < 5; r++)
         display.drawCircle(cx, cy, 70 - i * 12 + r, ccColors[i]);
 
@@ -391,7 +389,7 @@ void showColorGeometry()
     int fx = 800, fy = 900;
     for (int a = 0; a < 180; a += 8) {
       float rad = a * 3.14159f / 180.0f;
-      uint16_t lc = rColors[(a / 8) % 6];
+      uint16_t lc = rColors[(a / 8) % 5];
       display.drawLine(fx, fy, fx + (int)(100 * cosf(rad)), fy - (int)(100 * sinf(rad)), lc);
     }
 
@@ -433,7 +431,7 @@ void showColorPatterns()
     display.setTextColor(C_BLACK);
     display.setFont(&FreeSansBold12pt7b);
 
-    uint16_t pColors[] = {C_RED, C_GREEN, C_BLUE, C_ORANGE, C_YELLOW, C_BLACK};
+    uint16_t pColors[] = {C_RED, C_GREEN, C_BLUE, C_YELLOW, C_BLACK};
     int bx = 40, by = 75, bw = 230, bh = 230, gap = 30;
 
     // Color checkerboard
@@ -442,7 +440,7 @@ void showColorPatterns()
     int tby2 = by + 30;
     for (int py = 0; py < bh / 20; py++)
       for (int px = 0; px < bw / 20; px++)
-        display.fillRect(bx + px * 20, tby2 + py * 20, 20, 20, pColors[(px + py) % 6]);
+        display.fillRect(bx + px * 20, tby2 + py * 20, 20, 20, pColors[(px + py) % 5]);
 
     // Horizontal stripes
     int bx2 = bx + bw + gap;
@@ -450,7 +448,7 @@ void showColorPatterns()
     display.print("H-Stripes");
     int tby3 = by + 30;
     for (int py = 0; py < bh; py += 20) {
-      int ci = (py / 20) % 6;
+      int ci = (py / 20) % 5;
       display.fillRect(bx2, tby3 + py, bw, 20, pColors[ci]);
     }
 
@@ -460,7 +458,7 @@ void showColorPatterns()
     display.print("V-Stripes");
     int tby4 = by + 30;
     for (int px = 0; px < bw; px += 20) {
-      int ci = (px / 20) % 6;
+      int ci = (px / 20) % 5;
       display.fillRect(bx3 + px, tby4, 20, bh, pColors[ci]);
     }
 
@@ -471,7 +469,7 @@ void showColorPatterns()
     int tby5 = by + 30;
     for (int py = 0; py < bh; py += 24)
       for (int px = 0; px < bw; px += 24) {
-        int ci = (px / 24 + py / 24) % 6;
+        int ci = (px / 24 + py / 24) % 5;
         display.fillCircle(bx4 + px + 12, tby5 + py + 12, 8, pColors[ci]);
       }
 
@@ -480,7 +478,7 @@ void showColorPatterns()
     display.setFont(&FreeSansBold12pt7b);
     display.setCursor(bx, barY - 10);
     display.print("Rainbow bars:");
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < 5; i++)
       display.fillRect(bx, barY + 10 + i * 30, W - 2 * bx, 24, pColors[i]);
 
     // Diamond pattern
@@ -491,7 +489,7 @@ void showColorPatterns()
       for (int px = 0; px < 10; px++) {
         int cx2 = bx + 50 + px * 100;
         int cy2 = diaY + 20 + py * 60;
-        uint16_t dc = pColors[(px + py) % 6];
+        uint16_t dc = pColors[(px + py) % 5];
         display.fillTriangle(cx2, cy2, cx2 - 30, cy2 + 30, cx2 + 30, cy2 + 30, dc);
         display.fillTriangle(cx2, cy2 + 60, cx2 - 30, cy2 + 30, cx2 + 30, cy2 + 30, dc);
       }
@@ -552,7 +550,7 @@ void showDashboard()
     drawColorCard(sx,                    row1Y, cw, ch, "Temp",     "23.5",  "Celsius",  C_RED);
     drawColorCard(sx + cw + gap,         row1Y, cw, ch, "Humidity", "65",    "% RH",     C_BLUE);
     drawColorCard(sx + 2 * (cw + gap),   row1Y, cw, ch, "Heap",    heapBuf, "kB free",  C_GREEN);
-    drawColorCard(sx + 3 * (cw + gap),   row1Y, cw, ch, "Uptime",  uptBuf,  "seconds",  C_ORANGE);
+    drawColorCard(sx + 3 * (cw + gap),   row1Y, cw, ch, "Uptime",  uptBuf,  "seconds",  C_YELLOW);
 
     // Activity log
     int logY = row1Y + ch + 30;
@@ -572,7 +570,7 @@ void showDashboard()
       " Framebuffer: 937 KB in PSRAM",
       " Demo: 6 screens completed",
     };
-    uint16_t logColors[] = {C_GREEN, C_BLUE, C_ORANGE, C_RED, C_YELLOW, C_GREEN};
+    uint16_t logColors[] = {C_GREEN, C_BLUE, C_YELLOW, C_RED, C_BLACK, C_GREEN};
     int ly = logY + 65;
     for (int i = 0; i < 6; i++) {
       display.fillCircle(sx + 25, ly - 4, 6, logColors[i]);
@@ -590,7 +588,7 @@ void showDashboard()
     display.print("Progress:");
     int barX = sx + 200, barW = W - 2 * sx - 260, barH = 30;
     display.drawRect(barX, barY, barW, barH, C_BLACK);
-    uint16_t barColors[] = {C_RED, C_ORANGE, C_YELLOW, C_GREEN, C_BLUE};
+    uint16_t barColors[] = {C_RED, C_YELLOW, C_GREEN, C_BLUE, C_BLACK};
     int segW = barW / 5;
     for (int i = 0; i < 5; i++)
       display.fillRect(barX + i * segW, barY + 1, segW, barH - 2, barColors[i]);
@@ -608,7 +606,7 @@ void showDashboard()
 
     int scW = (W - 2 * sx - 3 * 15) / 4, scH = 100;
     sY += 20;
-    uint16_t scColors[] = {C_GREEN, C_BLUE, C_ORANGE, C_RED};
+    uint16_t scColors[] = {C_GREEN, C_BLUE, C_YELLOW, C_RED};
     const char* scLabels[] = {"SPI", "PSRAM", "Display", "Power"};
     const char* scValues[] = {"OK", "8 MB", "Ready", "Stable"};
     for (int i = 0; i < 4; i++) {
